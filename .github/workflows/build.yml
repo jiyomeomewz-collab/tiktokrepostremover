@@ -4,7 +4,7 @@ name: Build ClearTok Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main, master ]
+    branches: [main, master]
 
 jobs:
   build:
@@ -25,12 +25,24 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Find Android project
+        id: project
+        run: |
+          FILE=$(find . -name settings.gradle -not -path '*/.git/*' | head -n 1)
+          if [ -z "$FILE" ]; then
+            echo "Cannot find settings.gradle"
+            exit 1
+          fi
+          DIR=$(dirname "$FILE")
+          echo "dir=$DIR" >> "$GITHUB_OUTPUT"
+          echo "Found Android project: $DIR"
+
       - name: Build APK
-        run: gradle --no-daemon assembleDebug
+        run: gradle --no-daemon -p "${{ steps.project.outputs.dir }}" assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ClearTok-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: '**/app/build/outputs/apk/debug/*.apk'
           if-no-files-found: error
