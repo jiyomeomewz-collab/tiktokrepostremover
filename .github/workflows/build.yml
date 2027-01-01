@@ -1,19 +1,11 @@
-name: Build APK
+name: Detect
 on:
   workflow_dispatch:
 jobs:
-  build:
+  d:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: android-actions/setup-android@v3
-      - run: ./gradlew assembleDebug --no-daemon
-      - uses: actions/upload-artifact@v4
-        with:
-          name: app-debug
-          path: '**/outputs/apk/debug/*.apk'
-          
+      - uses: actions/checkout@v5
+      - run: ls -la
+      - run: |
+          find . -maxdepth 3 \( -name "gradlew" -o -name "pubspec.yaml" -o -name "package.json" -o -name "build.gradle*" -o -name "*.py" -o -name "*.js" \) -not -path "./.git/*"
